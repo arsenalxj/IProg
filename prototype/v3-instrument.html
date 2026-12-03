@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-motion="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPFrog 方案三 — 漆器茶金 · 紧凑双行</title>
+  <style>
+    /* =========================================================================
+       方案三：漆器茶金 · 紧凑双行（默认深色暖炭，支持浅/深切换）
+       全部原始色值取自 zhongguo-traditional-colors 742 色主表，WCAG AA ≥ 4.5:1
+       ========================================================================= */
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-stage: #0E100F;           /* 玄黑 */
+      --bg-menubar: #1D1B1C;         /* 墨色 */
+      --bg-surface: #1D1B1C;         /* 墨色 */
+      --bg-row: #2E2E2E;             /* 墨韵黑（扁平微差区块，无内边框） */
+      --bg-row-hover: #393733;       /* 河豚灰 */
+      --bg-row-pressed: #363433;     /* 长石灰 */
+      --border-subtle: #2C2C2C;      /* 缁 */
+      --border-strong: #5E665B;      /* 田螺绿 */
+
+      --text-primary: #F8F4ED;       /* 汉白玉 — on 墨韵黑 12.39:1 / on 河豚灰 10.83:1 */
+      --text-secondary: #E4DFD7;     /* 珍珠灰 — on 墨韵黑 10.24:1 / on 河豚灰 8.96:1 */
+      --text-muted: #BBB5AC;         /* 铅灰 — on 墨韵黑 6.67:1 / on 河豚灰 5.84:1 */
+
+      /* 唯一强调色：秋香 / 蒽油绿 */
+      --accent: #C3B787;             /* 秋香 — on 墨韵黑 6.75:1 / on 蒽油绿 5.87:1 */
+      --accent-soft: #373834;        /* 蒽油绿 */
+      --on-accent: #0E100F;          /* 玄黑 — on 秋香 9.50:1 */
+
+      /* 错误态语义色：榴子红 / 緇 */
+      --danger: #F1908C;             /* 榴子红 — on 墨韵黑 5.89:1 / on 緇 5.46:1 */
+      --danger-soft: #3B3131;        /* 緇 */
+
+      --shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.54), 0 2px 8px rgba(0, 0, 0, 0.36);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-stage: #F5F3E9;           /* 纯衣 */
+      --bg-menubar: #F7F4ED;         /* 鱼肚白 */
+      --bg-surface: #FFFEF9;         /* 雪白 */
+      --bg-row: #F7F4ED;             /* 鱼肚白 */
+      --bg-row-hover: #F2F0E6;       /* 素衣 */
+      --bg-row-pressed: #E4DFD7;     /* 珍珠灰 */
+      --border-subtle: #E4DFD7;      /* 珍珠灰 */
+      --border-strong: #DAD4CB;      /* 浅灰 */
+
+      --text-primary: #1D1B1C;       /* 墨色 — on 鱼肚白 15.60:1 / on 素衣 15.00:1 */
+      --text-secondary: #363433;     /* 长石灰 — on 鱼肚白 11.27:1 / on 素衣 10.84:1 */
+      --text-muted: #5D655F;         /* 狼烟灰 — on 鱼肚白 5.47:1 / on 素衣 5.26:1 */
+
+      /* 唯一强调色：苍黄 / 乳白 */
+      --accent: #806332;             /* 苍黄 — on 鱼肚白 5.10:1 / on 乳白 5.07:1 */
+      --accent-soft: #F9F4DC;        /* 乳白 */
+      --on-accent: #FFFEF9;          /* 雪白 — on 苍黄 5.55:1 */
+
+      /* 错误态语义色：鹅血石红 / 草珠红 */
+      --danger: #AB372F;             /* 鹅血石红 — on 鱼肚白 5.76:1 / on 草珠红 5.43:1 */
+      --danger-soft: #F8EBE6;        /* 草珠红 */
+
+      --shadow-popover: 0 14px 36px rgba(29, 27, 28, 0.11), 0 2px 6px rgba(29, 27, 28, 0.06);
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* 单页严格 4 种字号 */
+      --fs-ip: 16px;
+      --fs-body: 13px;
+      --fs-sub: 12px;
+      --fs-caption: 11px;
+
+      /* 同心圆角：外 14px - 间距 6px = 内 8px */
+      --radius-popover: 14px;
+      --pad-popover: 6px;
+      --radius-inner: 8px;
+
+      /* 统一减速动效曲线，零弹跳 */
+      --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+      --dur-fast: 120ms;
+      --dur-base: 180ms;
+      --dur-panel-in: 200ms;
+      --dur-panel-out: 150ms;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.45;
+      background-color: var(--bg-stage);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--dur-base) var(--ease-out),
+                  color var(--dur-base) var(--ease-out);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* =========================================================================
+       顶部模拟 macOS 菜单栏
+       ========================================================================= */
+    .menubar {
+      height: 30px;
+      background-color: var(--bg-menubar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      user-select: none;
+      position: relative;
+      z-index: 20;
+      transition: background-color var(--dur-base) var(--ease-out),
+                  border-color var(--dur-base) var(--ease-out);
+    }
+
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: var(--fs-sub);
+      color: var(--text-muted);
+    }
+
+    .menubar-title { color: var(--text-primary); font-weight: 600; }
+
+    .menubar-right { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sub); }
+    .menubar-clock { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+    .status-item-btn {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out),
+                  opacity var(--dur-base) var(--ease-out);
+    }
+
+    .status-item-btn:hover { background-color: var(--bg-row); }
+    .status-item-btn[aria-expanded="true"] { background-color: var(--bg-row-hover); }
+    .status-item-btn:active { transform: scale(0.94); }
+    .status-item-btn.is-terminated { opacity: 0; pointer-events: none; }
+
+    /* =========================================================================
+       舞台与 Popover
+       ========================================================================= */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px 32px;
+      gap: 24px;
+    }
+
+    .popover-stage {
+      width: 100%;
+      max-width: 960px;
+      min-height: 360px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    @media (max-width: 520px) {
+      .popover-stage { justify-content: center; }
+    }
+
+    .terminated-notice {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+
+    .terminated-notice.is-visible { opacity: 1; pointer-events: auto; }
+    .terminated-notice p { font-size: var(--fs-sub); color: var(--text-muted); }
+
+    .relaunch-btn {
+      font-size: var(--fs-sub);
+      padding: 6px 14px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out);
+    }
+
+    .relaunch-btn:hover { background-color: var(--bg-row); }
+    .relaunch-btn:active { transform: scale(0.97); }
+
+    /* =========================================================================
+       方案三核心：漆器茶金 · 紧凑双行仪表 Popover
+       ========================================================================= */
+    .popover {
+      width: 360px;
+      max-width: calc(100vw - 24px);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-popover);
+      box-shadow: var(--shadow-popover);
+      padding: var(--pad-popover);
+      transform-origin: top right;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.985);
+      pointer-events: none;
+      transition: opacity var(--dur-panel-out) var(--ease-out),
+                  transform var(--dur-panel-out) var(--ease-out),
+                  background-color var(--dur-base) var(--ease-out),
+                  border-color var(--dur-base) var(--ease-out);
+    }
+
+    .popover.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      transition: opacity var(--dur-panel-in) var(--ease-out),
+                  transform var(--dur-panel-in) var(--ease-out),
+                  background-color var(--dur-base) var(--ease-out),
+                  border-color var(--dur-base) var(--ease-out);
+    }
+
+    /* 紧凑顶栏：左时间状态 + 右纯图标刷新按钮 */
+    .inst-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 6px 8px;
+      gap: 8px;
+    }
+
+    .inst-status {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--fs-caption);
+      color: var(--text-muted);
+    }
+
+    .inst-status.is-error {
+      font-family: var(--font-sans);
+      color: var(--danger);
+    }
+
+    .icon-refresh-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out);
+    }
+
+    .icon-refresh-btn:hover { background-color: var(--bg-row); color: var(--text-primary); }
+    .icon-refresh-btn:active { background-color: var(--bg-row-hover); transform: scale(0.92); }
+
+    .refresh-icon { width: 14px; height: 14px; display: block; }
+    .popover[data-refreshing="true"] .refresh-icon {
+      color: var(--accent);
+      animation: spin 900ms linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .collapsible {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows var(--dur-panel-in) var(--ease-out),
+                  opacity var(--dur-base) var(--ease-out);
+    }
+
+    .collapsible.is-visible { grid-template-rows: 1fr; opacity: 1; }
+    .collapsible-inner { overflow: hidden; }
+
+    .banner-error {
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-inner);
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      font-size: var(--fs-sub);
+    }
+
+    .banner-hint {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-inner);
+      background-color: var(--bg-row);
+      color: var(--text-secondary);
+      font-size: var(--fs-caption);
+    }
+
+    .banner-hint.is-error {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* 紧凑双行平铺区块（无外线框、无阴影、左侧 2px 状态细线） */
+    .inst-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ip-row {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px 10px 13px;
+      border-radius: var(--radius-inner);
+      background-color: var(--bg-row);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: default;
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out);
+    }
+
+    /* 左侧 2px 精密状态细线 */
+    .ip-row::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 2px;
+      border-radius: 1px;
+      background-color: transparent;
+      transition: background-color var(--dur-base) var(--ease-out),
+                  opacity var(--dur-base) var(--ease-out);
+    }
+
+    .ip-row[data-state="succeeded"]::before { background-color: var(--border-strong); }
+    .ip-row[data-copied="true"]::before { background-color: var(--accent); }
+    .ip-row[data-state="failed"]::before { background-color: var(--danger); }
+
+    .ip-row[data-copyable="true"] { cursor: pointer; }
+    .ip-row[data-copyable="true"]:hover { background-color: var(--bg-row-hover); }
+    .ip-row[data-copyable="true"]:hover::before { background-color: var(--accent); }
+    .ip-row[data-copyable="true"]:active {
+      background-color: var(--bg-row-pressed);
+      transform: scale(0.992);
+    }
+
+    /* 第 1 行：左栏目标题（配角）+ 右归属地（复制时原地切换为「已复制」） */
+    .row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 17px;
+    }
+
+    .row-title {
+      font-size: var(--fs-sub);
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .row-right-slot {
+      font-size: var(--fs-sub);
+      color: var(--text-secondary);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color var(--dur-fast) var(--ease-out),
+                  opacity var(--dur-base) var(--ease-out);
+    }
+
+    .ip-row[data-state="stale"] .row-right-slot { opacity: 0.45; }
+
+    .row-right-slot.is-copied {
+      color: var(--accent);
+      font-weight: 500;
+      animation: fadeSlide 140ms var(--ease-out) both;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(3px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* 第 2 行：通栏宽 IP 主数值（绝对主角，完整 39 字符 IPv6 宽松单行） */
+    .row-ip-wrap {
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+
+    .ip-row[data-state="stale"] .row-ip-wrap { opacity: 0.45; }
+
+    .row-ip {
+      font-family: var(--font-mono);
+      font-size: var(--fs-ip);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .row-ip.is-ipv6 {
+      font-size: var(--fs-sub);
+      letter-spacing: -0.02em;
+    }
+
+    .row-ip.is-placeholder {
+      font-family: var(--font-sans);
+      font-size: var(--fs-sub);
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .row-ip.is-error {
+      font-family: var(--font-sans);
+      font-size: var(--fs-sub);
+      font-weight: 500;
+      color: var(--danger);
+    }
+
+    .row-ip.is-fresh-change {
+      animation: settleIn var(--dur-base) var(--ease-out);
+    }
+
+    @keyframes settleIn {
+      from { opacity: 0.35; transform: translateY(2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 紧凑底栏 */
+    .inst-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 2px 6px;
+      margin-top: 2px;
+    }
+
+    .launch-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--fs-sub);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+
+    .launch-control:hover { color: var(--text-secondary); }
+
+    .switch-btn {
+      width: 28px;
+      height: 16px;
+      border-radius: 999px;
+      background-color: var(--border-strong);
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-base) var(--ease-out);
+      flex-shrink: 0;
+    }
+
+    .switch-btn[aria-checked="true"] { background-color: var(--accent); }
+
+    .switch-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--on-accent);
+      transform: translateX(0);
+      transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb { transform: translateX(12px); }
+
+    .quit-btn {
+      font-size: var(--fs-sub);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out);
+    }
+
+    .quit-btn:hover { background-color: var(--bg-row); color: var(--text-primary); }
+    .quit-btn:active { background-color: var(--bg-row-hover); transform: scale(0.96); }
+
+    /* =========================================================================
+       底部验收控制台
+       ========================================================================= */
+    .workbench {
+      width: 100%;
+      max-width: 960px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .workbench-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+    .workbench-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .workbench-label { font-size: var(--fs-caption); color: var(--text-muted); margin-right: 4px; }
+
+    .chip-btn {
+      font-size: var(--fs-sub);
+      padding: 5px 10px;
+      border-radius: var(--radius-inner);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  border-color var(--dur-fast) var(--ease-out),
+                  color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-out);
+    }
+
+    .chip-btn:hover { background-color: var(--bg-row); color: var(--text-primary); }
+    .chip-btn:active { transform: scale(0.97); }
+    .chip-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .event-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-inner);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--fs-caption);
+      color: var(--text-muted);
+    }
+
+    .event-msg { font-family: var(--font-mono); color: var(--text-secondary); }
+    .event-counters { display: flex; gap: 14px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    details.token-drawer {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-inner);
+      background-color: var(--bg-surface);
+      padding: 8px 12px;
+    }
+
+    details.token-drawer summary {
+      font-size: var(--fs-sub);
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    details.token-drawer summary::-webkit-details-marker { display: none; }
+
+    .token-grid {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .token-item { display: flex; align-items: center; gap: 8px; font-size: var(--fs-caption); color: var(--text-secondary); }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--border-strong); flex-shrink: 0; }
+    .token-hex { font-family: var(--font-mono); color: var(--text-muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    :root[data-motion="reduced"] *,
+    :root[data-motion="reduced"] *::before,
+    :root[data-motion="reduced"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="menubar" aria-label="macOS 菜单栏模拟">
+    <div class="menubar-left">
+      <span class="menubar-title">IPFrog</span>
+      <span>漆器茶金原型</span>
+    </div>
+    <div class="menubar-right">
+      <button id="statusItemBtn" class="status-item-btn" type="button" aria-label="展开或收起 IPFrog" aria-expanded="true" aria-controls="ipfrogPopover">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="5.5" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="12.5" cy="5.5" r="2.2" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="5.5" cy="5.5" r="0.7" fill="currentColor" />
+          <circle cx="12.5" cy="5.5" r="0.7" fill="currentColor" />
+          <path d="M3 10.2C3 7.9 5.5 6.8 9 6.8C12.5 6.8 15 7.9 15 10.2C15 12.8 12.6 14.5 9 14.5C5.4 14.5 3 12.8 3 10.2Z" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6.5 11.1C7.3 11.8 10.7 11.8 11.5 11.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </button>
+      <span id="menubarClock" class="menubar-clock">10:20</span>
+    </div>
+  </header>
+
+  <main class="stage" id="stageBackdrop">
+    <div class="popover-stage">
+      <div id="terminatedNotice" class="terminated-notice" aria-live="polite" inert>
+        <p>IPFrog 已退出，顶部菜单栏图标已移除</p>
+        <button id="relaunchBtn" class="relaunch-btn" type="button">重新启动 IPFrog</button>
+      </div>
+
+      <section id="ipfrogPopover" class="popover is-open" data-refreshing="false" role="dialog" aria-label="IPFrog 公网出口面板">
+        <div class="inst-head">
+          <span id="statusText" class="inst-status" aria-live="polite">正在刷新…</span>
+          <button id="refreshBtn" class="icon-refresh-btn" type="button" aria-label="刷新" title="刷新">
+            <svg class="refresh-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M13.5 8A5.5 5.5 0 1 1 11.89 4.11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              <path d="M11.8 1.9V4.3H9.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="homepageErrorWrap" class="collapsible" aria-live="assertive">
+          <div class="collapsible-inner">
+            <div id="homepageErrorText" class="banner-error"></div>
+          </div>
+        </div>
+
+        <div class="inst-rows">
+          <button class="ip-row" type="button" data-row="domestic" data-state="unloaded" data-copyable="false" data-copied="false">
+            <div class="row-top">
+              <span class="row-title">从国内测试</span>
+              <span class="row-right-slot" data-field="rightSlot"></span>
+            </div>
+            <div class="row-ip-wrap">
+              <div class="row-ip is-placeholder" data-field="ip">等待获取</div>
+            </div>
+          </button>
+
+          <button class="ip-row" type="button" data-row="overseas" data-state="unloaded" data-copyable="false" data-copied="false">
+            <div class="row-top">
+              <span class="row-title">从国外测试</span>
+              <span class="row-right-slot" data-field="rightSlot"></span>
+            </div>
+            <div class="row-ip-wrap">
+              <div class="row-ip is-placeholder" data-field="ip">等待获取</div>
+            </div>
+          </button>
+
+          <button class="ip-row" type="button" data-row="google" data-state="unloaded" data-copyable="false" data-copied="false">
+            <div class="row-top">
+              <span class="row-title">从谷歌测试</span>
+              <span class="row-right-slot" data-field="rightSlot"></span>
+            </div>
+            <div class="row-ip-wrap">
+              <div class="row-ip is-placeholder" data-field="ip">等待获取</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="inst-foot">
+          <div class="launch-control" id="launchLabel">
+            <button id="launchSwitch" class="switch-btn" type="button" role="switch" aria-checked="false" aria-labelledby="launchText">
+              <span class="switch-thumb"></span>
+            </button>
+            <span id="launchText">登录时启动</span>
+          </div>
+          <button id="quitBtn" class="quit-btn" type="button">退出</button>
+        </div>
+
+        <div id="launchNoticeWrap" class="collapsible" aria-live="polite">
+          <div class="collapsible-inner">
+            <div id="launchNoticeText" class="banner-hint"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="workbench" aria-label="原型验收演示台">
+      <div class="workbench-row">
+        <div class="workbench-group">
+          <span class="workbench-label">外观与动效</span>
+          <button class="chip-btn" id="themeDarkBtn" type="button" aria-pressed="true">深色模式（默认）</button>
+          <button class="chip-btn" id="themeLightBtn" type="button" aria-pressed="false">浅色模式</button>
+          <button class="chip-btn" id="reducedMotionBtn" type="button" aria-pressed="false">减少动态效果</button>
+        </div>
+        <div class="workbench-group">
+          <span class="workbench-label">登录项模拟</span>
+          <button class="chip-btn" data-login-mode="normal" type="button" aria-pressed="true">正常切换</button>
+          <button class="chip-btn" data-login-mode="approval" type="button" aria-pressed="false">需系统批准</button>
+          <button class="chip-btn" data-login-mode="error" type="button" aria-pressed="false">注册失败回滚</button>
+        </div>
+      </div>
+
+      <div class="workbench-row">
+        <div class="workbench-group">
+          <span class="workbench-label">验收场景</span>
+          <button class="chip-btn" data-scenario="proxy_jp" type="button" aria-pressed="true">分流代理（日本）</button>
+          <button class="chip-btn" data-scenario="switch_us" type="button" aria-pressed="false">同端口切美国（常开不自刷）</button>
+          <button class="chip-btn" data-scenario="slow_2s" type="button" aria-pressed="false">子页延迟 2s（验复制锁）</button>
+          <button class="chip-btn" data-scenario="oversize" type="button" aria-pressed="false">谷歌栏响应过大</button>
+          <button class="chip-btn" data-scenario="mixed_ipv6" type="button" aria-pressed="false">完整 IPv6 与多错误</button>
+          <button class="chip-btn" data-scenario="homepage_fail" type="button" aria-pressed="false">首页请求失败</button>
+          <button class="chip-btn" id="netBurstBtn" type="button">触发系统代理变更（300ms 防抖）</button>
+        </div>
+      </div>
+
+      <div class="event-bar">
+        <span id="eventMsg" class="event-msg">就绪：等待启动首轮查询</span>
+        <div class="event-counters">
+          <span>代次 #<strong id="genCounter">0</strong></span>
+          <span>后台轮询 <strong>0</strong></span>
+        </div>
+      </div>
+
+      <details class="token-drawer">
+        <summary>
+          <span>方案三 中国传统色 Token 映射表（秋香 / 苍黄茶金系）</span>
+          <span>展开查看</span>
+        </summary>
+        <div class="token-grid" id="tokenGrid"></div>
+      </details>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const SCENARIOS = {
+        proxy_jp: {
+          name: "分流代理（日本节点）",
+          homepageDelay: 210,
+          domestic: { ok: true, ip: "198.51.100.24", location: "中国 广东" },
+          overseas: { delay: 680, ok: true, ip: "203.0.113.88", location: "日本 东京" },
+          google:   { delay: 1050, ok: true, ip: "203.0.113.88", location: "日本 东京" }
+        },
+        switch_us: {
+          name: "同端口切至美国节点",
+          homepageDelay: 200,
+          domestic: { ok: true, ip: "198.51.100.24", location: "中国 广东" },
+          overseas: { delay: 620, ok: true, ip: "192.0.2.142", location: "美国 洛杉矶" },
+          google:   { delay: 980, ok: true, ip: "192.0.2.142", location: "美国 洛杉矶" }
+        },
+        slow_2s: {
+          name: "子页延迟 2s（验点击不复制旧值）",
+          homepageDelay: 180,
+          domestic: { ok: true, ip: "198.51.100.24", location: "中国 广东" },
+          overseas: { delay: 2000, ok: true, ip: "192.0.2.205", location: "新加坡" },
+          google:   { delay: 2150, ok: true, ip: "192.0.2.205", location: "新加坡" }
+        },
+        oversize: {
+          name: "谷歌栏流式响应超过 256KB",
+          homepageDelay: 200,
+          domestic: { ok: true, ip: "198.51.100.24", location: "中国 广东" },
+          overseas: { delay: 560, ok: true, ip: "203.0.113.88", location: "日本 东京" },
+          google:   { delay: 780, ok: false, error: "响应过大" }
+        },
+        mixed_ipv6: {
+          name: "完整 IPv6、归属地缺失与单栏 403",
+          homepageDelay: 220,
+          domestic: { ok: true, ip: "2001:0db8:85a3:08d3:1319:8a2e:0370:7344", location: "" },
+          overseas: { delay: 640, ok: false, error: "HTTP 403 拒绝访问" },
+          google:   { delay: 840, ok: false, error: "协议不支持" }
+        },
+        homepage_fail: {
+          name: "首页请求超时",
+          homepageDelay: 650,
+          homepageError: "首页请求超时，可点「刷新」重试"
+        }
+      };
+
+      const TOKEN_DOCS = {
+        dark: [
+          ["画布底", "玄黑", "#0E100F"],
+          ["面板本体", "墨色", "#1D1B1C"],
+          ["平铺行底", "墨韵黑", "#2E2E2E"],
+          ["悬停行底", "河豚灰", "#393733"],
+          ["主文字", "汉白玉", "#F8F4ED"],
+          ["次文字", "珍珠灰", "#E4DFD7"],
+          ["弱化文字", "铅灰", "#BBB5AC"],
+          ["唯一强调色", "秋香", "#C3B787"],
+          ["强调浅底", "蒽油绿", "#373834"],
+          ["错误语义色", "榴子红", "#F1908C"],
+          ["错误浅底", "緇", "#3B3131"]
+        ],
+        light: [
+          ["画布底", "纯衣", "#F5F3E9"],
+          ["面板本体", "雪白", "#FFFEF9"],
+          ["平铺行底", "鱼肚白", "#F7F4ED"],
+          ["悬停行底", "素衣", "#F2F0E6"],
+          ["主文字", "墨色", "#1D1B1C"],
+          ["次文字", "长石灰", "#363433"],
+          ["弱化文字", "狼烟灰", "#5D655F"],
+          ["唯一强调色", "苍黄", "#806332"],
+          ["强调浅底", "乳白", "#F9F4DC"],
+          ["错误语义色", "鹅血石红", "#AB372F"],
+          ["错误浅底", "草珠红", "#F8EBE6"]
+        ]
+      };
+
+      const ROW_KEYS = ["domestic", "overseas", "google"];
+      const state = {
+        isOpen: true,
+        isTerminated: false,
+        activeScenario: "proxy_jp",
+        loginSimMode: "normal",
+        loginAtStart: false,
+        generationId: 0,
+        isRefreshing: false,
+        lastCompletedAt: null,
+        homepageError: null,
+        activeTimers: [],
+        debounceTimer: null,
+        copiedRow: null,
+        copiedTimer: null,
+        rows: {
+          domestic: { status: "unloaded", ip: "", location: "", error: "", lastValid: null },
+          overseas: { status: "unloaded", ip: "", location: "", error: "", lastValid: null },
+          google:   { status: "unloaded", ip: "", location: "", error: "", lastValid: null }
+        }
+      };
+
+      const el = {
+        root: document.documentElement,
+        statusItemBtn: document.getElementById("statusItemBtn"),
+        menubarClock: document.getElementById("menubarClock"),
+        stageBackdrop: document.getElementById("stageBackdrop"),
+        popover: document.getElementById("ipfrogPopover"),
+        statusText: document.getElementById("statusText"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        homepageErrorWrap: document.getElementById("homepageErrorWrap"),
+        homepageErrorText: document.getElementById("homepageErrorText"),
+        launchSwitch: document.getElementById("launchSwitch"),
+        launchLabel: document.getElementById("launchLabel"),
+        launchNoticeWrap: document.getElementById("launchNoticeWrap"),
+        launchNoticeText: document.getElementById("launchNoticeText"),
+        quitBtn: document.getElementById("quitBtn"),
+        terminatedNotice: document.getElementById("terminatedNotice"),
+        relaunchBtn: document.getElementById("relaunchBtn"),
+        eventMsg: document.getElementById("eventMsg"),
+        genCounter: document.getElementById("genCounter"),
+        tokenGrid: document.getElementById("tokenGrid"),
+        themeLightBtn: document.getElementById("themeLightBtn"),
+        themeDarkBtn: document.getElementById("themeDarkBtn"),
+        reducedMotionBtn: document.getElementById("reducedMotionBtn"),
+        netBurstBtn: document.getElementById("netBurstBtn")
+      };
+
+      const pad = (n) => String(n).padStart(2, "0");
+      function formatTime(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+      function updateMenubarClock() { const d = new Date(); el.menubarClock.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+      function logEvent(msg) { el.eventMsg.textContent = msg; el.genCounter.textContent = String(state.generationId); }
+      function clearPendingTimers() { state.activeTimers.forEach(clearTimeout); state.activeTimers = []; }
+      function clearDebounceTimer() { if (state.debounceTimer) { clearTimeout(state.debounceTimer); state.debounceTimer = null; } }
+      function clearCopiedState() { if (state.copiedTimer) { clearTimeout(state.copiedTimer); state.copiedTimer = null; } state.copiedRow = null; }
+
+      function renderRow(key, animateChange) {
+        const rowState = state.rows[key];
+        const rowEl = document.querySelector(`.ip-row[data-row="${key}"]`);
+        const rightSlotEl = rowEl.querySelector('[data-field="rightSlot"]');
+        const ipEl = rowEl.querySelector('[data-field="ip"]');
+
+        const isCopyable = rowState.status === "succeeded" && Boolean(rowState.ip);
+        const isCopied = state.copiedRow === key && isCopyable;
+        rowEl.dataset.state = rowState.status;
+        rowEl.dataset.copyable = String(isCopyable);
+        rowEl.dataset.copied = String(isCopied);
+
+        ipEl.className = "row-ip";
+        rightSlotEl.className = "row-right-slot";
+
+        if (rowState.status === "unloaded") {
+          ipEl.classList.add("is-placeholder");
+          ipEl.textContent = state.isRefreshing ? "正在获取…" : "暂无结果";
+          rightSlotEl.textContent = "";
+        } else if (rowState.status === "stale") {
+          const prev = rowState.lastValid;
+          if (prev) {
+            if (prev.ip.includes(":")) ipEl.classList.add("is-ipv6");
+            ipEl.textContent = prev.ip;
+            rightSlotEl.textContent = prev.location || "";
+          } else {
+            ipEl.classList.add("is-placeholder");
+            ipEl.textContent = "正在获取…";
+            rightSlotEl.textContent = "";
+          }
+        } else if (rowState.status === "succeeded") {
+          if (rowState.ip.includes(":")) ipEl.classList.add("is-ipv6");
+          if (animateChange) ipEl.classList.add("is-fresh-change");
+          ipEl.textContent = rowState.ip;
+          if (isCopied) {
+            rightSlotEl.classList.add("is-copied");
+            rightSlotEl.textContent = "已复制";
+          } else {
+            rightSlotEl.textContent = rowState.location || "";
+          }
+        } else if (rowState.status === "failed") {
+          ipEl.classList.add("is-error");
+          ipEl.textContent = rowState.error;
+          rightSlotEl.textContent = "";
+        }
+      }
+
+      function renderHeaderAndBanners() {
+        el.popover.dataset.refreshing = String(state.isRefreshing);
+        el.statusText.classList.toggle("is-error", !state.isRefreshing && Boolean(state.homepageError));
+        if (state.isRefreshing) {
+          el.statusText.textContent = state.lastCompletedAt ? `正在刷新（上次 ${state.lastCompletedAt}）` : "正在刷新…";
+        } else if (state.homepageError) {
+          el.statusText.textContent = "检测失败";
+        } else if (state.lastCompletedAt) {
+          el.statusText.textContent = `更新于 ${state.lastCompletedAt}`;
+        } else {
+          el.statusText.textContent = "未获取";
+        }
+
+        if (state.homepageError) {
+          el.homepageErrorText.textContent = state.homepageError;
+          el.homepageErrorWrap.classList.add("is-visible");
+        } else {
+          el.homepageErrorWrap.classList.remove("is-visible");
+        }
+      }
+
+      function renderAll(changedKey) {
+        renderHeaderAndBanners();
+        ROW_KEYS.forEach((k) => renderRow(k, k === changedKey));
+      }
+
+      function startRefresh(triggerLabel) {
+        if (state.isTerminated) return;
+        clearDebounceTimer();
+        clearPendingTimers();
+        clearCopiedState();
+
+        state.generationId += 1;
+        const gen = state.generationId;
+        state.isRefreshing = true;
+        state.homepageError = null;
+
+        ROW_KEYS.forEach((key) => {
+          const row = state.rows[key];
+          row.status = row.lastValid ? "stale" : "unloaded";
+          row.error = "";
+        });
+        renderAll();
+        logEvent(`代次 #${gen}：${triggerLabel}，未返回行原位弱化并禁用复制`);
+
+        const scenario = SCENARIOS[state.activeScenario];
+        const homeTimer = setTimeout(() => {
+          if (gen !== state.generationId) return;
+          if (scenario.homepageError) {
+            state.homepageError = scenario.homepageError;
+            state.isRefreshing = false;
+            state.lastCompletedAt = null;
+            ROW_KEYS.forEach((key) => {
+              state.rows[key] = { status: "unloaded", ip: "", location: "", error: "", lastValid: null };
+            });
+            renderAll();
+            logEvent(`代次 #${gen}：首页请求失败，三栏清空旧值并显示「暂无结果」`);
+            return;
+          }
+
+          const dom = scenario.domestic;
+          const domChanged = !state.rows.domestic.lastValid || state.rows.domestic.lastValid.ip !== dom.ip;
+          state.rows.domestic = {
+            status: "succeeded", ip: dom.ip, location: dom.location, error: "",
+            lastValid: { ip: dom.ip, location: dom.location }
+          };
+          renderAll(domChanged ? "domestic" : null);
+          logEvent(`代次 #${gen}：国内栏已返回并独立开放复制，并发等待两子页`);
+
+          let remaining = 2;
+          ["overseas", "google"].forEach((key) => {
+            const sub = scenario[key];
+            const t = setTimeout(() => {
+              if (gen !== state.generationId) return;
+              if (sub.ok) {
+                const changed = !state.rows[key].lastValid || state.rows[key].lastValid.ip !== sub.ip;
+                state.rows[key] = {
+                  status: "succeeded", ip: sub.ip, location: sub.location, error: "",
+                  lastValid: { ip: sub.ip, location: sub.location }
+                };
+                renderRow(key, changed);
+              } else {
+                state.rows[key] = { status: "failed", ip: "", location: "", error: sub.error, lastValid: null };
+                renderRow(key, false);
+              }
+              remaining -= 1;
+              if (remaining === 0 && gen === state.generationId) {
+                state.isRefreshing = false;
+                state.lastCompletedAt = formatTime(new Date());
+                renderHeaderAndBanners();
+                logEvent(`代次 #${gen}：三栏完成（${scenario.name}）`);
+              }
+            }, sub.delay);
+            state.activeTimers.push(t);
+          });
+        }, scenario.homepageDelay);
+        state.activeTimers.push(homeTimer);
+      }
+
+      function setPopoverOpen(open, reason) {
+        if (state.isTerminated || state.isOpen === open) return;
+        state.isOpen = open;
+        el.popover.classList.toggle("is-open", open);
+        el.popover.inert = !open;
+        el.statusItemBtn.setAttribute("aria-expanded", String(open));
+        if (open) {
+          el.launchSwitch.setAttribute("aria-checked", String(state.loginAtStart));
+          startRefresh(reason || "展开面板立即刷新");
+        } else {
+          el.statusItemBtn.focus();
+          logEvent("面板已收起（.transient），静置期间零后台轮询");
+        }
+      }
+
+      document.querySelectorAll(".ip-row").forEach((rowEl) => {
+        rowEl.addEventListener("click", async () => {
+          const key = rowEl.dataset.row;
+          const rowState = state.rows[key];
+          if (rowState.status !== "succeeded" || !rowState.ip) {
+            logEvent(`拦截复制：「${rowEl.querySelector(".row-title").textContent}」尚未完成本轮确认`);
+            return;
+          }
+          const gen = state.generationId;
+          const current = () => gen === state.generationId && state.rows[key] === rowState && !state.isTerminated;
+          let success = false;
+          try {
+            await navigator.clipboard.writeText(rowState.ip);
+            success = true;
+          } catch {
+            if (current()) logEvent("复制失败，请检查浏览器剪贴板权限");
+          }
+          if (!current()) return;
+          const prevCopied = state.copiedRow;
+          clearCopiedState();
+          state.copiedRow = success ? key : null;
+          if (prevCopied && prevCopied !== key) renderRow(prevCopied, false);
+          renderRow(key, false);
+          if (!success) return;
+          logEvent(`已复制纯 IP：${rowState.ip}`);
+          state.copiedTimer = setTimeout(() => {
+            const target = state.copiedRow;
+            state.copiedRow = null;
+            state.copiedTimer = null;
+            if (target) renderRow(target, false);
+          }, 1600);
+        });
+      });
+
+      el.statusItemBtn.addEventListener("click", (e) => { e.stopPropagation(); setPopoverOpen(!state.isOpen, "点击菜单栏图标展开"); });
+      el.stageBackdrop.addEventListener("click", (e) => {
+        if (!state.isOpen || el.popover.contains(e.target) || e.target.closest(".workbench")) return;
+        setPopoverOpen(false);
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.isOpen) setPopoverOpen(false); });
+      el.refreshBtn.addEventListener("click", () => startRefresh("点击顶栏刷新图标"));
+
+      function showLaunchNotice(text, isError) {
+        el.launchNoticeText.textContent = text;
+        el.launchNoticeText.classList.toggle("is-error", Boolean(isError));
+        el.launchNoticeWrap.classList.toggle("is-visible", Boolean(text));
+      }
+
+      el.launchLabel.addEventListener("click", () => {
+        const nextVal = !state.loginAtStart;
+        if (state.loginSimMode === "normal") {
+          state.loginAtStart = nextVal;
+          el.launchSwitch.setAttribute("aria-checked", String(nextVal));
+          showLaunchNotice("", false);
+          logEvent(nextVal ? "已开启「登录时启动」" : "已关闭「登录时启动」");
+        } else if (state.loginSimMode === "approval") {
+          state.loginAtStart = nextVal;
+          el.launchSwitch.setAttribute("aria-checked", String(nextVal));
+          showLaunchNotice(nextVal ? "需在「系统设置 → 通用 → 登录项」中允许 IPFrog 登录时启动" : "", false);
+        } else {
+          el.launchSwitch.setAttribute("aria-checked", String(nextVal));
+          setTimeout(() => {
+            el.launchSwitch.setAttribute("aria-checked", String(state.loginAtStart));
+            showLaunchNotice("登录项更新失败：系统拒绝注册，已恢复原状态", true);
+            logEvent("登录项注册失败，开关已回滚为系统实际状态");
+          }, 180);
+        }
+      });
+
+      el.quitBtn.addEventListener("click", () => {
+        clearPendingTimers(); clearDebounceTimer(); clearCopiedState();
+        setPopoverOpen(false);
+        state.isTerminated = true;
+        el.statusItemBtn.inert = true;
+        el.terminatedNotice.inert = false;
+        el.statusItemBtn.classList.add("is-terminated");
+        el.terminatedNotice.classList.add("is-visible");
+        el.relaunchBtn.focus();
+        logEvent("应用已退出");
+      });
+
+      el.relaunchBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        state.isTerminated = false;
+        el.statusItemBtn.inert = false;
+        el.terminatedNotice.inert = true;
+        el.statusItemBtn.classList.remove("is-terminated");
+        el.terminatedNotice.classList.remove("is-visible");
+        setPopoverOpen(true, "应用启动首轮查询");
+        el.refreshBtn.focus();
+      });
+
+      function renderTokenTable(theme) {
+        el.tokenGrid.innerHTML = TOKEN_DOCS[theme].map(([role, name, hex]) => `
+          <div class="token-item">
+            <span class="swatch" style="background:${hex}"></span>
+            <span>${role}：<strong>${name}</strong></span>
+            <span class="token-hex">${hex}</span>
+          </div>
+        `).join("");
+      }
+
+      function setTheme(theme) {
+        el.root.dataset.theme = theme;
+        el.themeDarkBtn.setAttribute("aria-pressed", String(theme === "dark"));
+        el.themeLightBtn.setAttribute("aria-pressed", String(theme === "light"));
+        renderTokenTable(theme);
+      }
+
+      el.themeDarkBtn.addEventListener("click", () => setTheme("dark"));
+      el.themeLightBtn.addEventListener("click", () => setTheme("light"));
+      el.reducedMotionBtn.addEventListener("click", () => {
+        const nextReduced = el.root.dataset.motion !== "reduced";
+        el.root.dataset.motion = nextReduced ? "reduced" : "normal";
+        el.reducedMotionBtn.setAttribute("aria-pressed", String(nextReduced));
+      });
+
+      document.querySelectorAll("[data-login-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.loginSimMode = btn.dataset.loginMode;
+          document.querySelectorAll("[data-login-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          showLaunchNotice("", false);
+        });
+      });
+
+      document.querySelectorAll("[data-scenario]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.scenario;
+          state.activeScenario = next;
+          document.querySelectorAll("[data-scenario]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          if (next === "switch_us" && state.isOpen && !state.isTerminated) {
+            logEvent("已切换同端口美国节点（面板常开不轮询）：请点顶栏刷新图标或收起再展开");
+            return;
+          }
+          if (!state.isTerminated) {
+            if (!state.isOpen) setPopoverOpen(true, `切换场景并展开（${SCENARIOS[next].name}）`);
+            else startRefresh(`场景验证：${SCENARIOS[next].name}`);
+          }
+        });
+      });
+
+      el.netBurstBtn.addEventListener("click", () => {
+        if (state.isTerminated) return;
+        state.activeScenario = "switch_us";
+        document.querySelectorAll("[data-scenario]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scenario === "switch_us")));
+        logEvent("收到连续 3 次系统代理变更通知，300ms 合并防抖中…");
+        [0, 60, 120].forEach((offset) => {
+          const timer = setTimeout(() => {
+            clearDebounceTimer();
+            state.debounceTimer = setTimeout(() => {
+              state.debounceTimer = null;
+              startRefresh("系统代理变更（300ms 防抖合并为 1 轮）");
+            }, 300);
+          }, offset);
+          state.activeTimers.push(timer);
+        });
+      });
+
+      updateMenubarClock();
+      setInterval(updateMenubarClock, 30000);
+      renderTokenTable("dark");
+      startRefresh("应用启动首轮查询");
+    })();
+  </script>
+</body>
+</html>
